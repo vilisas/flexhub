@@ -9,7 +9,8 @@ It runs headless on Linux amd64, arm64, armhf (and anything else with a C compil
 | | |
 |---|---|
 | This version | **FlexHub Beta 0.3** (portable headless build), runtime 1.0 |
-| Ported from | **FlexHub Beta 0.2, svn rev 1469** (2013, last revisions by Ruud), the newest tree found in `download/extra/flexhub`; the public 0.2 release was svn 1236 (`FlexHub_0.2_1236_linux.tgz`) |
+| Ported from | **FlexHub Beta 0.2, svn rev 1469** (2013, last revisions by Ruud), the newest source tree available to the porter |
+| Original release | FlexHub Beta 0.2 svn 1236 for Linux, from SourceForge: [FlexHub_0.2_1236_linux.tgz](https://sourceforge.net/projects/flexhubdc/files/FlexHub%20Beta/FlexHub_0.2_1236_linux.tgz) (project page: https://sourceforge.net/projects/flexhubdc/) |
 | Ported by | **Vlz**, using **Claude** (Anthropic) |
 | Tested on | Linux amd64; arm64 on a Raspberry Pi 5 |
 | Original authors | Daywalker, FlipFlop and en_dator, and the FlexHub team (see `!about`) |
@@ -53,7 +54,7 @@ base32, bit operations, and zlib streams; all 123 checks match exactly.
 Existing `settings/` from an old hub therefore keep working: stored password
 hashes and hub IDs come out the same.
 
-The hub's Lua code is svn 1469 as found in `download/extra/flexhub`, with these small edits:
+The hub's Lua code is FlexHub svn 1469, with these small edits:
 
 * `core/Hub-Start.lua` — `DoRequire` no longer crashes when a module is missing
   (e.g. `wx`); the OS detection no longer shadows the `os` library; `RestartScript.sh`
