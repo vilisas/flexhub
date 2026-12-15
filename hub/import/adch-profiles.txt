@@ -1,0 +1,18 @@
+-- // Import Profile conversion table for FlexHub
+-- // Left side is the levels in adch, right side is the corresponding profile names in FlexHub.
+-- // Be careful not to change the format of the file when you edit it.
+
+ImportProfiles = {
+	[1] = "Reg",
+	[2] = "Vip",
+	[3] = "KVip",
+	[4] = "Operator",
+	[5] = "SuperUser",
+	[6] = "Moderator",
+	[7] = "Admin",
+	[8] = "Admin",
+	[9] = "NetOwner",
+	[10] = "Hubowner",
+	[11] = "Master",
+}
+

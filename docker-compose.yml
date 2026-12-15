@@ -1,0 +1,41 @@
+# FlexHub with Docker Compose
+#
+#   docker compose up -d --build      # build and start
+#   docker compose logs -f            # follow hub output
+#   docker compose down               # clean stop (hub saves its settings)
+#
+# First start creates the owner account from FLEXHUB_NICK / FLEXHUB_PASS.
+# Put them in a .env file next to this one (do not commit it):
+#   FLEXHUB_NICK=Owner
+#   FLEXHUB_PASS=change-me
+#   FLEXHUB_PORT=411          # port inside the container (and the one users see, by default)
+#   FLEXHUB_HOST_PORT=411     # port published on the host
+# Settings, accounts and logs are kept in the "flexhub-data" volume (/data).
+
+services:
+  flexhub:
+    build: .
+    image: flexhub:latest
+    container_name: flexhub
+    restart: unless-stopped
+    command:
+      - "--port=${FLEXHUB_PORT:-411}"
+      - "--nick=${FLEXHUB_NICK:-Owner}"
+      - "--pass=${FLEXHUB_PASS:?set FLEXHUB_PASS in .env}"
+    ports:
+      - "${FLEXHUB_HOST_PORT:-411}:${FLEXHUB_PORT:-411}"
+    volumes:
+      - flexhub-data:/data
+    # SIGTERM -> hub saves settings and stops; the runtime forces exit after 30s
+    stop_signal: SIGTERM
+    stop_grace_period: 40s
+    environment:
+      TZ: ${TZ:-UTC}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  flexhub-data:

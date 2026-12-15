@@ -1,0 +1,39 @@
+# systemd unit for a FlexHub installed with `make install` (PREFIX=/opt/flexhub)
+#
+#   sudo useradd --system --home /opt/flexhub --shell /usr/sbin/nologin flexhub
+#   sudo chown -R flexhub: /opt/flexhub
+#   sudo cp /opt/flexhub/flexhub.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now flexhub
+#
+# First start: create the hub owner account once, e.g.
+#   sudo -u flexhub /opt/flexhub/flexhub -C /opt/flexhub --nick=Owner --pass=CHANGE_ME
+#   (stop it with Ctrl+C after "listening"; the account and port are saved in settings/)
+
+[Unit]
+Description=FlexHub Direct Connect hub (NMDC + ADC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=flexhub
+Group=flexhub
+WorkingDirectory=/opt/flexhub
+ExecStart=/opt/flexhub/flexhub -C /opt/flexhub
+# SIGTERM makes the hub save its settings and stop; the runtime forces exit after 30s
+KillSignal=SIGTERM
+TimeoutStopSec=40
+Restart=on-failure
+RestartSec=5
+
+# Needed only for ports below 1024 (e.g. 411):
+#AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/flexhub
+
+[Install]
+WantedBy=multi-user.target

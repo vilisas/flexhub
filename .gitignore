@@ -1,0 +1,14 @@
+# build output
+build/
+*.o
+
+# local secrets (docker compose)
+.env
+
+# hub runtime data (created when the hub runs from this tree)
+hub/logs/*
+hub/settings/*
+hub/backups/*
+!hub/logs/.gitkeep
+!hub/settings/.gitkeep
+!hub/backups/.gitkeep
