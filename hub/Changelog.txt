@@ -6,6 +6,12 @@ Beta 0.3 (portable headless build, based on svn 1469) - ported by Vlz using Clau
 * changed : !restart re-executes the hub in place instead of running settings/RestartScript.sh
 - fixed : DoRequire crashed the hub when an optional module (wx) was missing
 - fixed : OS detection in Hub-Start.lua shadowed the 'os' library
+- fixed : unsupported ADC D/E-type commands are relayed to ADC users only
+- fixed : numeric ADC INF fields (SS, SF, SL, HN, HR, HO, ...) must be numbers, a BINF with other values is rejected
+- fixed : stricter validation of !set hub_address and !set char_set, header comment of settings files is sanitised
+* changed : security: owner password can come from FLEXHUB_PASS or --passfile=<file> instead of --pass (visible in ps); Docker Compose uses FLEXHUB_PASS
+* changed : security: the password given at start only creates the owner account; an existing account keeps its password unless --resetpass (or FLEXHUB_RESETPASS=1) is given, and keeps its BindIP unless --nickip is given
+- fixed : --pass is no longer written into settings/RestartScript.sh
 + added : systemd unit, Dockerfile and docker-compose.yml, automated tests (tests/)
 - removed : TLS ports (--sport) are not supported (luasec not ported)
 

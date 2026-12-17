@@ -196,14 +196,19 @@ if tArgs.nick and tArgs.nick ~= "" then
 	local reg, vnick, lnick = tNick:GetReg(tArgs.nick)
 	local prof, err = ProfileManager:GetName("AAAA", (tArgs.profile or "Hubowner"))
 	if not prof then tFuncs:Debug(err, "FI", -1) return end
-	if not tArgs.pass or tArgs.pass == "" then
-		tFuncs:Debug("No pass specified for master account '"..tArgs.nick.."', exiting.", "FI", -1)
-		return
-	else
-		local res, err = tCheck:PasswordChars(tArgs.pass)
-		if not res then
-			tFuncs:Debug("No valid pass specified for master account '"..tArgs.nick.."', error : "..err, "FI", -1)
+
+	--// The password is only needed to create the account, or to replace it with --resetpass. An existing account keeps
+	--// the password set inside the hub (!setmypass), so a password left on the command line or in .env can't undo a change
+	if not reg or tArgs.resetpass then
+		if not tArgs.pass or tArgs.pass == "" then
+			tFuncs:Debug("No pass specified for master account '"..tArgs.nick.."' (use FLEXHUB_PASS, --passfile or --pass), exiting.", "FI", -1)
 			return
+		else
+			local res, err = tCheck:PasswordChars(tArgs.pass)
+			if not res then
+				tFuncs:Debug("No valid pass specified for master account '"..tArgs.nick.."', error : "..err, "FI", -1)
+				return
+			end
 		end
 	end
 
@@ -227,12 +232,12 @@ if tArgs.nick and tArgs.nick ~= "" then
 		tFuncs:SaveSettings("accounts")	
 	else	--// User is already registered, modify details
 		tAccounts[lnick].sProfile = prof
-		tAccounts[lnick].sBindIP = ip
-		tAccounts[lnick].sPassword = tArgs.pass
+		if ip then tAccounts[lnick].sBindIP = ip end	--// keep a BindIP set inside the hub unless --nickip is given
+		if tArgs.resetpass then tAccounts[lnick].sPassword = tArgs.pass end
 		tFuncs:SaveSettings("accounts")
 --		tFuncs:Debug("Master account updated: Nick: "..tArgs.nick.." / Profile: "..prof..(ip and " / Bound to IP: "..ip or "").." / By: Command line", "FI", -1)
 --		tFuncs:Debug("Master account updated: Nick: "..tArgs.nick.." / Pass: "..tArgs.pass.." / Profile: "..prof..(ip and " / Bound to IP: "..ip or "").." / By: Command line", "FI", -1)
-		tFuncs:Debug("Master account updated: Nick: "..tArgs.nick.." / Profile: "..prof..(ip and " / Bound to IP: "..ip or "").." / Password updated / By: Command line", "FI", -1)
+		tFuncs:Debug("Master account updated: Nick: "..tArgs.nick.." / Profile: "..prof..(ip and " / Bound to IP: "..ip or "")..(tArgs.resetpass and " / Password reset" or " / Password unchanged (use --resetpass to replace it)").." / By: Command line", "FI", -1)
 	end
 else
 	local acc = 0

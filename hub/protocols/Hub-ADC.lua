@@ -204,9 +204,9 @@ ADC_Leftovers = {
 
 		--// Does remote user exist?
 		local tosid = msg:match("^%S%S%S%S %S+ (%S+) ")
-		if not tosid or not tClient[tosid] or tClient[tosid].iState < 7 or not tClient[tosid].sProtocol == "ADC" then
-			--tFuncs:Debug(tUser:GetDataLine(sid).."Unknown/offline nick in "..cmd..": "..retmsg, "CA", 4)
-			tFuncs:Debug(tUser:GetDataLine(sid).."Unknown/offline/not ADC nick in "..cmd..": "..retmsg, "X", 2)
+		--// Only relay to logged in ADC clients
+		if not tosid or not tClient[tosid] or tClient[tosid].iState < 7 or tClient[tosid].sProtocol ~= "ADC" then
+			tFuncs:Debug(tUser:GetDataLine(sid).."Unknown/offline/not ADC nick in "..cmd..": "..msg, "X", 2)
 		else
 			tSend:Raw(tosid, msg.."\n")
 		end
@@ -220,10 +220,11 @@ ADC_Leftovers = {
 		--// Does remote user exist?
 		local _,_,fromsid, tosid, pmsid = msg:find("^%S%S%S%S (%S+) (%S+) %S+ (%S+)")
 
-		if not tosid or not tClient[tosid] or tClient[tosid].iState < 7 or not tClient[tosid].sProtocol == "ADC" then
-			tFuncs:Debug(tUser:GetDataLine(sid).."Unknown/offline/not ADC nick in "..cmd..": "..retmsg, "X", 2)
+		--// Only relay to logged in ADC clients
+		if not tosid or not tClient[tosid] or tClient[tosid].iState < 7 or tClient[tosid].sProtocol ~= "ADC" then
+			tFuncs:Debug(tUser:GetDataLine(sid).."Unknown/offline/not ADC nick in "..cmd..": "..msg, "X", 2)
 		elseif fromsid ~= pmsid then
-			tFuncs:Debug(tUser:GetDataLine(sid).."Echo msg with no matching fromsid/pmsid"..cmd..": "..retmsg, "X", 2)
+			tFuncs:Debug(tUser:GetDataLine(sid).."Echo msg with no matching fromsid/pmsid"..cmd..": "..msg, "X", 2)
 		else
 			tSend:Raw(tosid, msg.."\n")
 			tSend:Raw(fromsid, msg.."\n")

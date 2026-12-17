@@ -77,12 +77,21 @@ flexhub [runtime options] [script.lua] [--hub-option[=value] ...]
 ```
 
 Hub options are as before (see `hub/FlexHub.lua`): `--port=`, `--nick=`, `--pass=`,
+`--passfile=`, `--resetpass`,
 `--bind=`, `--userlimit=`, `--storagedir=`, `--noupdate`, ... First start:
 
 ```
 cd build/x86_64-linux-gnu/dist/flexhub
-./flexhub --nick=Owner --pass=CHANGE_ME --port=411
+read -rs FLEXHUB_PASS && export FLEXHUB_PASS    # owner password, kept out of `ps`
+./flexhub --nick=Owner --port=411
 ```
+
+The owner password can come from `FLEXHUB_PASS`, from the first line of a file
+(`--passfile=FILE`) or from `--pass=` (visible to all local users in `ps`, so the hub warns).
+It is used only to create the account; afterwards the password set in the hub
+(`!setmypass`) stays, even if the hub is started with a password again.
+Add `--resetpass` to replace it from the command line. A `--nickip` given at start replaces
+the account's BindIP; without it, a BindIP set in the hub is kept.
 
 * **SIGTERM / SIGINT** → the hub saves settings and stops (via its own `_SHUTDOWN`
   path); a second signal, or 30 s without finishing, forces exit.
@@ -118,6 +127,7 @@ Docker Compose:
 
 ```
 echo "FLEXHUB_PASS=change-me" > .env      # also FLEXHUB_NICK, FLEXHUB_PORT, FLEXHUB_HOST_PORT, TZ
+chmod 600 .env                             # FLEXHUB_PASS is only needed on first start
 docker compose up -d --build
 docker compose logs -f
 docker compose down                        # hub saves its settings and stops cleanly

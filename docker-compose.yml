@@ -5,6 +5,11 @@
 #   docker compose down               # clean stop (hub saves its settings)
 #
 # First start creates the owner account from FLEXHUB_NICK / FLEXHUB_PASS.
+# The password is passed as an environment variable, not on the command line, so it
+# does not show up in `ps` on the host. It is only used to create the account: change
+# it later inside the hub with !setmypass (a restart keeps that), and you may then
+# remove FLEXHUB_PASS from .env. To replace the password from outside the hub, start
+# once with FLEXHUB_RESETPASS=1.
 # Put them in a .env file next to this one (do not commit it):
 #   FLEXHUB_NICK=Owner
 #   FLEXHUB_PASS=change-me
@@ -21,7 +26,6 @@ services:
     command:
       - "--port=${FLEXHUB_PORT:-411}"
       - "--nick=${FLEXHUB_NICK:-Owner}"
-      - "--pass=${FLEXHUB_PASS:?set FLEXHUB_PASS in .env}"
     ports:
       - "${FLEXHUB_HOST_PORT:-411}:${FLEXHUB_PORT:-411}"
     volumes:
@@ -31,6 +35,8 @@ services:
     stop_grace_period: 40s
     environment:
       TZ: ${TZ:-UTC}
+      FLEXHUB_PASS: ${FLEXHUB_PASS:-}
+      FLEXHUB_RESETPASS: ${FLEXHUB_RESETPASS:-}
     logging:
       driver: json-file
       options:

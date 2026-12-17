@@ -41,6 +41,8 @@ tInfo = {
 	["NAP"] = "sMode", ["NCO"] = "sConnection", ["NVE"] = "sClientVersion", ["NCL"] = "sClient",  ["NHU"] = "iHubs", ["NTA"] = "sTag",
 },
 
+["Numeric"] = { "SS", "SF", "SL", "HN", "HR", "HO", "US", "DS", "AS", "FS", "AW", "U4", },
+
 ["Required"] = {
 	["PD"] = true, ["ID"] = true, ["NI"] = true, ["VE"] = true, ["HN"] = true, ["HR"] = true, ["HO"] = true, ["SS"] = true, ["SL"] = true,
 },
@@ -251,7 +253,7 @@ end,
 	--// Show sharesize 0 to users if protocol isn't NMDC
 	local add = ((tHubSettings.tRules.bAllowADC and tHubSettings.tRules.bAllowNMDC) or tHubSettings.tTraffic.tShow.Protocol) and (client.bBot and "" or "["..client.sProtocol..(client.bSecure and "S" or "").."] ") or ""
 
-	client.tInfo.tNMDC.sOperator = "$MyINFO $ALL "..NMDC_E(client.sNick).." "..add..addprofile..NMDC_E(f.DE or "")..(f.DE and " " or "")..NMDC_E(f.NTA or "").."$ $"..NMDC_E(f.NCO or "\1").."$"..NMDC_E(f.EM or "").."$"..(f.SS or "0").."$"
+	client.tInfo.tNMDC.sOperator = "$MyINFO $ALL "..NMDC_E(client.sNick).." "..add..addprofile..NMDC_E(f.DE or "")..(f.DE and " " or "")..NMDC_E(f.NTA or "").."$ $"..NMDC_E(f.NCO or "\1").."$"..NMDC_E(f.EM or "").."$"..NMDC_E(tostring(f.SS or "0")).."$"
 
 	local de = NMDC_E((t.DE and f.DE) or (client.bOperator and t.FullOp and f.DE) or (client.bBot and t.FullBot and f.DE) or "")
 	local ta = NMDC_E((t.TA and f.NTA) or (client.bOperator and t.FullOp and f.NTA) or (client.bBot and t.FullBot and f.NTA) or "")
@@ -371,6 +373,13 @@ end,
 		local name = field:sub(1,2)
 		local value = field:sub(3)
 		n[name] = ADC_E(value, 1)			--// Store values in n
+	end
+
+	--// Numeric fields must be numbers (or empty to clear them)
+	for _, name in ipairs(tInfo.Numeric) do
+		if n[name] and not n[name]:find("^%d*$") then
+			return false, client, "Non-numeric "..name.." field in BINF: "..msg
+		end
 	end
 
 	--debugging

@@ -533,7 +533,7 @@ Set = {
 		["hub_description"] = 		{"Main", "tHubSettings.Main.sDescription", "s", nil, nil, "NMDC and ADC users in one hub", "sethubdesc", "Hub description"},
 		["hub_email"] = 			{"Main", "tHubSettings.Main.sEmail", "s", nil, nil, "", nil, "Hub email address"},
 		["hub_country"] = 			{"Main", "tHubSettings.Main.sCountry", "s", nil, nil, "", nil, "Hub country, use international countrycode here."},
-		["hub_address"] = 			{"Main", "tHubSettings.Main.sAddress", "s", ".+:%d+", ".*://", "localhost:411", "hub_address", "Main hubaddress - Don't use prefixes like dchub:// or adc:// always use a portnumber"},
+		["hub_address"] = 			{"Main", "tHubSettings.Main.sAddress", "s", "^[%w%.%-_]+:%d+$", ".*://", "localhost:411", "hub_address", "Main hubaddress - Don't use prefixes like dchub:// or adc:// always use a portnumber"},
 		["hub_owner"] = 			{"Main", "tHubSettings.Main.sOwner", "s" ,nil, nil, "", nil, "Hub owner"},
 		["hub_network"] = 			{"Main", "tHubSettings.Main.sNetwork", "s", nil, nil, "", nil, "Network name"},
 		["hub_website"] = 			{"Main", "tHubSettings.Main.sWebsite", "s", nil, nil, "", nil, "Website address"},
@@ -569,7 +569,7 @@ Set = {
 		["history_maxop"] = 		{"Advanced", "tHubSettings.Main.iHistoryMaxOp", "i", 1, nil, 200, nil, "Set the maximum amount of lines for the history command for operators"},
 		["history_maxuser"] = 		{"Advanced", "tHubSettings.Main.iHistoryMaxUser", "i", 1, nil, 20, nil, "Set the maximum amount of lines for the history command for non-operators"},
 
-		["char_set"] =				{"Advanced", "tHubSettings.Main.sCharset", "s", nil, nil, "windows-1252", "char_set", "Specify the preferred character-set for NMDC users"},
+		["char_set"] =				{"Advanced", "tHubSettings.Main.sCharset", "s", "^[%w%.%-_:]+$", nil, "windows-1252", "char_set", "Specify the preferred character-set for NMDC users"},
 		["locale"] =				{"Advanced", "tHubSettings.Main.sLocale", "s", nil, nil, "en-us", "locale", "Specify the hub's locale, for example: en-us, ru or pl"},
 		["date_format"] =			{"Advanced", "tHubSettings.Main.sDateFormat", "s", ".+", nil, "%Y/%m/%d", nil, "Date display format: http://flexhub.org/wiki/index.php?title=Date_and_time_formatting"},
 		["time_format"] =			{"Advanced", "tHubSettings.Main.sTimeFormat", "s", ".+", nil, "%H:%M:%S", nil, "Time display format: http://flexhub.org/wiki/index.php?title=Date_and_time_formatting"},

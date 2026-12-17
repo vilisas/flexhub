@@ -2,8 +2,10 @@
 #   docker build -t flexhub .
 #   docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t flexhub .
 #
-#   docker run -d --name flexhub -p 411:411 -v flexhub-data:/data flexhub \
-#          --port=411 --nick=Owner --pass=CHANGE_ME
+#   docker run -d --name flexhub -p 411:411 -v flexhub-data:/data -e FLEXHUB_PASS \
+#          flexhub --port=411 --nick=Owner
+#   (FLEXHUB_PASS exported in your shell: the owner's password, used only on first start;
+#    keep it off the command line, where every local user can read it with ps)
 # Settings, accounts and logs live in the /data volume.
 
 FROM debian:bookworm-slim AS build

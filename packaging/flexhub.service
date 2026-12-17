@@ -6,7 +6,8 @@
 #   sudo systemctl daemon-reload && sudo systemctl enable --now flexhub
 #
 # First start: create the hub owner account once, e.g.
-#   sudo -u flexhub /opt/flexhub/flexhub -C /opt/flexhub --nick=Owner --pass=CHANGE_ME
+#   read -rs FLEXHUB_PASS && export FLEXHUB_PASS     # type the password (not shown, not in ps)
+#   sudo --preserve-env=FLEXHUB_PASS -u flexhub /opt/flexhub/flexhub -C /opt/flexhub --nick=Owner
 #   (stop it with Ctrl+C after "listening"; the account and port are saved in settings/)
 
 [Unit]

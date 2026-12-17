@@ -16,7 +16,7 @@ trap 'kill "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT INT TERM
 cp -a "$root/hub/." "$work/"
 cp "$bin" "$work/flexhub"
 
-"$work/flexhub" -C "$work" --nick=Owner --pass=smoke-pass-123 --port="$port" >"$work/hub.out" 2>&1 &
+FLEXHUB_PASS=smoke-pass-123 "$work/flexhub" -C "$work" --nick=Owner --port="$port" >"$work/hub.out" 2>&1 &
 pid=$!
 
 i=0

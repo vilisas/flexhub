@@ -78,6 +78,7 @@ if arg then
 	-- // allowed startup parameters :
 	local tParams = { ["nick"] = true, ["pass"] = true, ["profile"] = true, ["nickip"] = true, ["port"] = true, ["bind"] = true, ["sport"] = true, ["gport"] = true, ["userlimit"] = true,
 		["nogui"] = true, ["noupdate"] = true, ["logdir"] = true, ["configdir"] = true, ["storagedir"] = true, ["norestart"] = true, ["noshutdown"] = true, ["nochangeports"] = true, ["notouchrestartscript"] = true, ["device"] = true,
+		["passfile"] = true, ["resetpass"] = true,
 		}
 
 	for _, val in ipairs(arg) do
@@ -107,6 +108,23 @@ if arg then
 		end
 	end
 	tArgsStartup = arg
+end
+
+--// Master account password: --passfile=<file> or the FLEXHUB_PASS environment variable keep it out of the
+--// process list; --pass=<password> still works, but every local user can read it with ps or /proc/<pid>/cmdline
+if (os.getenv("FLEXHUB_RESETPASS") or "") ~= "" and os.getenv("FLEXHUB_RESETPASS") ~= "0" then tArgs.resetpass = true end
+if type(tArgs.passfile) == "string" and tArgs.passfile ~= "" then
+	local f, err = io.open(tArgs.passfile, "r")
+	if not f then
+		print("Can't read the password file given with --passfile: "..tostring(err))
+		return
+	end
+	tArgs.pass = (f:read("*l") or ""):gsub("\r$", "")
+	f:close()
+elseif (not tArgs.pass or tArgs.pass == "") and (os.getenv("FLEXHUB_PASS") or "") ~= "" then
+	tArgs.pass = os.getenv("FLEXHUB_PASS")
+elseif tArgsCmd and tArgsCmd.pass then
+	print("Warning: --pass on the command line can be read by every local user (ps); use FLEXHUB_PASS or --passfile instead")
 end
 
 
@@ -592,7 +610,7 @@ if _OS == "Linux" then
 		local linscript ="#!/bin/sh\n"
 		.."sleep 3\n"
 		.."cd ".._APPPATH.."\n"
-		..(_EXEPATH or "./lua").." ".._SOURCE..((tArgsStartup and " "..table.concat(tArgsStartup, " ")) or "")
+		..(_EXEPATH or "./lua").." ".._SOURCE..((tArgsStartup and " "..table.concat(tArgsStartup, " "):gsub("%-%-pass=%S*", "")) or "")	--// never store the password in the script
 		local o = io.open(_CONFIGDIR.."RestartScript.sh", "w")
 		if o then
 			o:write(linscript)

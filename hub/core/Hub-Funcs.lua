@@ -3637,7 +3637,8 @@ end,
 end,
 
 ["Save_File"] = function(self, filename, tTable, tablename, comment)	--// Needs an absolute path
-	local comment = (comment and "--[[ "..comment.." ]]--\n") or ""
+	--// Keep the header comment on one line, without brackets
+	local comment = (comment and "--[[ "..tostring(comment):gsub("[%[%]%c]", "_").." ]]--\n") or ""
 --~ 	filename = _APPPATH..filename
 	local hFile, err = io.open (filename , "wb")
 	if hFile then

@@ -56,7 +56,9 @@
 
 	--// Use these when you want to add a new Hubowner account from the commandline (needed on first run if you use --nogui)
 	--nick=<nickname>						Nickname of master account
-	--pass=<password>						Password of master account	(always use a unique and safe pass)
+	--pass=<password>						Password of master account	(always use a unique and safe pass), visible to all local users in the process list
+	--passfile=<file>						Read the password from the first line of this file instead (or set the FLEXHUB_PASS environment variable)
+	--resetpass								Replace the password of an existing master account; without it the password is only used when the account is created
 	--nickip=<ip>							Only allow connections from this ip for the master account (same as the bindip command in the hub)
 ]]--
 package.cpath = "./lib/?.so;./lib/?.dll;./lib/?.dylib;"
