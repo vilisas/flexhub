@@ -438,7 +438,7 @@ ADC_Commands = {
 						if tHubSettings.tRules.bRegOnly then
 							tSend:Raw(sid, "IINF NI\\s"..failover.." CT32 HU1 HI1\n")		--// Send empty hubname first, after successful password, full IINF will be sent
 						else
-							tSend:Raw(sid, "IINF NI"..ADC_E(tHubSettings.Main.sName).." DE"..ADC_E(tHubSettings.Main.sTopic).." VE"..ADC_E(_APPNAME.." ".._APPVER.." ".._REV)..failover..(" CT32 HU1 HI1\n"))
+							tSend:Raw(sid, "IINF NI"..ADC_E(tHubSettings.Main.sName).." DE"..ADC_E(tHubSettings.Main.sTopic).." VE"..ADC_E(_APPNAME.." ".._APPVER)..failover..(" CT32 HU1 HI1\n"))
 						end
 					end
 
@@ -1437,7 +1437,7 @@ ADC_Commands = {
 			--// Send Join stuff to user
 			if tHubSettings.tRules.bRegOnly then
 				local failover = (tHubSettings.tRedirects.sFailOver ~= "" and " FO"..tHubSettings.tRedirects.sFailOver) or ""
-				tSend:Raw(sid, "IINF NI"..ADC_E(tHubSettings.Main.sName).." DE"..ADC_E(tHubSettings.Main.sTopic).." VE"..ADC_E(_APPNAME.." ".._APPVER.." ".._REV)..failover.." CT32 HU1 HI1\n")
+				tSend:Raw(sid, "IINF NI"..ADC_E(tHubSettings.Main.sName).." DE"..ADC_E(tHubSettings.Main.sTopic).." VE"..ADC_E(_APPNAME.." ".._APPVER)..failover.." CT32 HU1 HI1\n")
 			end
 			client = tUser:Joined(client, sid)	--// send Welcome, MOTD, etc
 

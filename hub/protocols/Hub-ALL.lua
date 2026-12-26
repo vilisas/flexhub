@@ -1040,7 +1040,7 @@ end,
 					if tHubSettings.tRules.bRegOnly then
 						tSend:Raw(sid,"IINF NI\\s CT32 HU1 HI1\n")	-- Empty hubname and no topic
 					else
-						tSend:Raw(sid,"IINF NI"..ADC_E(tHubSettings.Main.sName).." DE"..ADC_E(tHubSettings.Main.sTopic).." VE"..ADC_E(_APPNAME.." ".._APPVER.." ".._REV).." CT32 HU1 HI1\n")	-- Hubname and topic
+						tSend:Raw(sid,"IINF NI"..ADC_E(tHubSettings.Main.sName).." DE"..ADC_E(tHubSettings.Main.sTopic).." VE"..ADC_E(_APPNAME.." ".._APPVER).." CT32 HU1 HI1\n")	-- Hubname and topic
 					end
 				end
 				if errorcode then
@@ -1354,7 +1354,7 @@ end,
 	else
 
 	end
-	tSend:ChatToUser(_APPNAME.." ".._APPVER.." svn: "..(tSettings.General.svnversion or "Not available")..(not tSettings.General.svnpublic and " (private)" or "").." - Made by Daywalker, FlipFlop and en_dator.", "AAAA", sid)
+	tSend:ChatToUser(_APPNAME.." ".._APPVER.." - based on ".._BASE.." by Daywalker, FlipFlop and en_dator.", "AAAA", sid)
 
 	tLogs.Counters[client.sProtocol].Logins = tLogs.Counters[client.sProtocol].Logins + 1
 	--// Check if there are triggers to execute on join: flag contains 4

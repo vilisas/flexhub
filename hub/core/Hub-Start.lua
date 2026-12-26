@@ -30,8 +30,9 @@ package.path =  p.."lib/?.lua;"
 
 do
 --// Basics
-_APPNAME = "FlexHub"
-_APPVER = "Beta 0.3"	--// 0.3: portable headless build (based on svn 1469, ported by Vlz using Claude)
+_APPNAME = "FlexHub-Sutemos"	--// fork of FlexHub, see Changelog.txt
+_APPVER = "0.4.0"		--// x.y.z: hub version shown to users and clients
+_BASE = "FlexHub Beta 0.2 (svn 1469)"	--// the FlexHub code this fork is based on
 _REV = 1416		--// NOTE: Use the current svnnumber if this file changes. Only used for info on errors that happen before all files are loaded, after loading it will match tSettings.General.svnversion through tFuncs:GetSVN()
 
 local dirsep = package.config:sub(1,1)
@@ -322,7 +323,7 @@ end
 
 function OnError(errorstr, continue)
 	local msg = string.rep("=",60).."\nEXCEPTION ERROR\n"..string.rep("-",60)..
-		"\n".._APPNAME.." ".._APPVER..(_REV and " SVN: ".._REV or "")..
+		"\n".._APPNAME.." ".._APPVER.." - based on ".._BASE..
 		"\nSystem information: "..
 		"\n\tTime: "..os.date("%x %X")..
 		"\n\tLUA version: ".._VERSION..

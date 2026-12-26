@@ -4207,7 +4207,7 @@ end,
 		" WS"..ADC_E(tHubSettings.Main.sWebsite)..
 		" NE"..ADC_E(tHubSettings.Main.sNetwork)..
 
-		" VE"..ADC_E(_APPNAME.._APPVER)..
+		" VE"..ADC_E(_APPNAME.." ".._APPVER)..
 		" UP"..os.time()-tStats.Hub.Started..
 		" UC"..ADC_E(tStats.Hub.Users.Total)..
 		" SS"..ADC_E(tFuncs:GetTotalShare("ADC"))..

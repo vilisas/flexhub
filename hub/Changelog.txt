@@ -1,11 +1,6 @@
-Beta 0.3 (portable headless build, based on svn 1469) - ported by Vlz using Claude
-* changed : runs on any Linux architecture (tested on amd64 and arm64 / Raspberry Pi 5); single 'flexhub' executable replaces the i386 'lua' (Lua AIO) and lib/*.so files
-* changed : runtime is Lua 5.1.5 with a global interpreter lock and the same Thread* API; all C modules are compiled in
-* changed : th, tth, dc, bit and zlib modules rewritten in portable C, output verified identical to the original i386 modules
-* changed : headless only (no wxWidgets GUI); runs in the foreground, SIGTERM/SIGINT stop the hub cleanly and save settings
-* changed : !restart re-executes the hub in place instead of running settings/RestartScript.sh
-- fixed : DoRequire crashed the hub when an optional module (wx) was missing
-- fixed : OS detection in Hub-Start.lua shadowed the 'os' library
+FlexHub-Sutemos 0.4.0 (fork of FlexHub Beta 0.2, svn 1469)
+* changed : renamed to FlexHub-Sutemos, a fork of FlexHub; versions are now x.y.z and the svn revision is no longer shown as the hub version
+- fixed : missing space between hub name and version in NMDC $HubINFO and the ADC hub INF
 - fixed : unsupported ADC D/E-type commands are relayed to ADC users only
 - fixed : numeric ADC INF fields (SS, SF, SL, HN, HR, HO, ...) must be numbers, a BINF with other values is rejected
 - fixed : stricter validation of !set hub_address and !set char_set, header comment of settings files is sanitised
@@ -18,7 +13,17 @@ Beta 0.3 (portable headless build, based on svn 1469) - ported by Vlz using Clau
 + added : FLEXHUB_SPORT environment variable for the secure ports (like --sport, e.g. from a Docker .env file)
 * changed : the certificate is kept in <storagedir>/certificates (Docker: /data/certificates); the hub logs its ADC keyprint (adcs://host:port/?kp=SHA256/...)
 * changed : !createcert makes an RSA 2048 / SHA-256 certificate without sudo or a helper script, and opens the secure ports that were waiting for it
+
+Beta 0.3 (portable headless build, based on svn 1469) - ported by Vlz using Claude
+* changed : runs on any Linux architecture (tested on amd64 and arm64 / Raspberry Pi 5); single 'flexhub' executable replaces the i386 'lua' (Lua AIO) and lib/*.so files
+* changed : runtime is Lua 5.1.5 with a global interpreter lock and the same Thread* API; all C modules are compiled in
+* changed : th, tth, dc, bit and zlib modules rewritten in portable C, output verified identical to the original i386 modules
+* changed : headless only (no wxWidgets GUI); runs in the foreground, SIGTERM/SIGINT stop the hub cleanly and save settings
+* changed : !restart re-executes the hub in place instead of running settings/RestartScript.sh
+- fixed : DoRequire crashed the hub when an optional module (wx) was missing
+- fixed : OS detection in Hub-Start.lua shadowed the 'os' library
 + added : systemd unit, Dockerfile and docker-compose.yml, automated tests (tests/)
+- removed : TLS ports (--sport) are not supported (luasec not ported)
 
 svn 1469
 - fixed : bug when clearing !topic

@@ -1,23 +1,25 @@
-# FlexHub Beta 0.3 – headless, portable build
+# FlexHub-Sutemos 0.4.0 – headless, portable FlexHub fork
 
-FlexHub — a Direct Connect hub for NMDC and ADC, written in Lua —
-rebuilt so it no longer depends on the 2008 i386 binaries it shipped with.
+FlexHub-Sutemos is a fork of FlexHub — a Direct Connect hub for NMDC and ADC,
+written in Lua — rebuilt so it no longer depends on the 2008 i386 binaries it shipped with.
 It runs headless on Linux amd64, arm64, armhf (and anything else with a C compiler).
 
 ## Version and credits
 
 | | |
 |---|---|
-| This version | **FlexHub Beta 0.3** (portable headless build), runtime 1.0 |
-| Ported from | **FlexHub Beta 0.2, svn rev 1469** (2013, last revisions by Ruud), from the FlexHub project on SourceForge: [sourceforge.net/projects/flexhubdc/files](https://sourceforge.net/projects/flexhubdc/files/) |
+| This version | **FlexHub-Sutemos 0.4.0** (fork of FlexHub, portable headless build), runtime 1.0 |
+| Based on | **FlexHub Beta 0.2, svn rev 1469** (2013, last revisions by Ruud), from the FlexHub project on SourceForge: [sourceforge.net/projects/flexhubdc/files](https://sourceforge.net/projects/flexhubdc/files/) |
 | Original release | FlexHub Beta 0.2 svn 1236 for Linux, from SourceForge: [FlexHub_0.2_1236_linux.tgz](https://sourceforge.net/projects/flexhubdc/files/FlexHub%20Beta/FlexHub_0.2_1236_linux.tgz) (project page: https://sourceforge.net/projects/flexhubdc/) |
-| Ported by | **Vlz**, using **Claude** (Anthropic) |
+| Fork by | **Vlz**, using **Claude** (Anthropic) |
 | Tested on | Linux amd64; arm64 on a Raspberry Pi 5 |
 | Original authors | Daywalker, FlipFlop and en_dator, and the FlexHub team (see `!about`) |
 
-The hub reports itself as `FlexHub Beta 0.3` with svn `1469` (e.g. in the ADC `IINF`
-and in `!about`). `hub/Changelog.txt` lists the 0.3 changes on top of svn 1469.
-FlexHub is licensed under the GNU AGPL v3 (`hub/License.txt`); so are the changes in this port.
+The hub reports itself as `FlexHub-Sutemos 0.4.0` (e.g. in the ADC `IINF VE`, NMDC
+`$HubINFO` and `!about`, which also names the FlexHub code it is based on).
+Versions are `x.y.z`: `z` for fixes, `y` for new features. `hub/Changelog.txt` lists the
+changes per version on top of svn 1469 (0.3 was the first portable build, still named FlexHub Beta 0.3).
+FlexHub is licensed under the GNU AGPL v3 (`hub/License.txt`); so are the changes in this fork.
 
 ```
 make            # build/<arch>/flexhub  (needs gcc/cc, make, zlib and OpenSSL headers)
@@ -61,7 +63,7 @@ The hub's Lua code is FlexHub svn 1469, with these small edits:
 * `core/Hub-Start.lua` — `DoRequire` no longer crashes when a module is missing
   (e.g. `wx`); the OS detection no longer shadows the `os` library; `RestartScript.sh`
   points at the real executable.
-* `core/Hub-Start.lua` — version set to `Beta 0.3`; `core/Hub-Cmds.lua` — port credit in `!about`.
+* `core/Hub-Start.lua` — name and version (`_APPNAME`, `_APPVER`, `_BASE`); `core/Hub-Cmds.lua` — fork credit in `!about`.
 * `core/Hub-Funcs.lua` — `!restart` asks the runtime to re-exec itself (same PID,
   listening sockets released) instead of spawning `RestartScript.sh` via `io.popen`.
 

@@ -203,7 +203,7 @@ NMDC_Commands = {
 		--if (not tHubSettings.tRules.bRegOnly and tHubSettings.tRules.bAllowPinger and client.iState >= 2) or (tHubSettings.tRules.bRegOnly and tHubSettings.tRules.bAllowPinger and client.iState == 7) then
 		if tHubSettings.tRules.bAllowPinger and client.iState >= 2 and (not tHubSettings.tRules.bRegOnly or client.iState == 7) then
 			if client.tSupports["BotINFO"] then
-				tSend:Raw(sid, "$HubINFO "..tHubSettings.Main.sName.."$"..tHubSettings.Main.sAddress.."$"..tHubSettings.Main.sDescription.."$"..tHubSettings.tRules.iMaxUsers.."$"..tHubSettings.tRules.iMinShare.."$"..tHubSettings.tRules.iMinSlots.."$"..tHubSettings.tRules.iMaxHubs.."$".._APPNAME.._APPVER.."$"..tHubSettings.Main.sEmail.."|")
+				tSend:Raw(sid, "$HubINFO "..tHubSettings.Main.sName.."$"..tHubSettings.Main.sAddress.."$"..tHubSettings.Main.sDescription.."$"..tHubSettings.tRules.iMaxUsers.."$"..tHubSettings.tRules.iMinShare.."$"..tHubSettings.tRules.iMinSlots.."$"..tHubSettings.tRules.iMaxHubs.."$".._APPNAME.." ".._APPVER.."$"..tHubSettings.Main.sEmail.."|")
 				if tHubSettings.Main.sIconUrl and tHubSettings.Main.sIconUrl ~= "" then
 					tSend:Raw(sid, "$SetIcon "..tHubSettings.Main.sIconUrl.."|")
 				end

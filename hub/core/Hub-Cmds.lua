@@ -346,7 +346,7 @@ HubCmd = {
 			return true,
 				"\n\n\tFlexHub Beta	- Made by Daywalker, FlipFlop and en_dator"..
 
-				"\n\tBeta 0.3 portable headless build (amd64/ARM, based on svn 1469) - ported by Vlz using Claude"..
+				"\n\t".._APPNAME.." ".._APPVER.." - fork of ".._BASE..", portable headless build (amd64/ARM)"..
 
 				"\n\n\tThis hubsoft is dedicated to the memory of Daywalker, who died way too young in July of 2009."..
 				"\n\tWe started this project together just to see if we were able to create a hubsoft supporting two different protocols, NMDC and ADC. It looks like it's working..."..
@@ -3459,11 +3459,11 @@ HubCmd = {
 				"\n\t"..Lang(ssid, 0, "Topic").." \t\t: "..(SetManager:Get("hub_topic")or "")..
 				"\n\t"..Lang(ssid, 0, "Hubowner").." \t: "..(SetManager:Get("hub_owner") or "")..
 				"\n"..
-				"\n\t"..Lang(ssid, 0, "Hubsoft").." \t\t: FlexHub"..
+				"\n\t"..Lang(ssid, 0, "Hubsoft").." \t\t: ".._APPNAME..
 				"\n\t"..Lang(ssid, 0, "Version").." \t\t: ".._APPVER..
-				"\n\t"..Lang(ssid, 0, "Revision").." \t\t: "..(tSettings.General.svnversion or "Not available")..(tSettings.General.svnpublic and " (public)" or " (private)")..
-				"\n\t"..Lang(ssid, 0, "Supports").." \t\t: NMDC/ADC"..
-				"\n\t"..Lang(ssid, 0, "Planned features").."\t: SSL for both protocols, Ptokax Lua API"..
+				"\n\t"..Lang(ssid, 0, "Based on").." \t\t: ".._BASE..
+				"\n\t"..Lang(ssid, 0, "Supports").." \t\t: NMDC/ADC"..(ssl and ", TLS" or "")..
+				"\n\t"..Lang(ssid, 0, "Planned features").."\t: Ptokax Lua API"..
 				"\n"..
 				"\n\t"..Lang(ssid, 0, "HubBot name").." \t: "..SetManager:Get("bot_name")..
 				opchat..
@@ -3533,7 +3533,7 @@ HubCmd = {
 				"\n\t"..Lang(ssid, 0, "Hub Uptime").."    \t: "..tFuncs:HubUpTime()..
 				"\n\t"..Lang(ssid, 0, "Hub Soft").."       \t: ".._APPNAME..
 				"\n\t"..Lang(ssid, 0, "Hub Version").."   \t: ".._APPVER..
-				"\n\t"..Lang(ssid, 0, "Hub Revision").."  \t: "..(tSettings.General.svnversion or "Not available")..
+				"\n\t"..Lang(ssid, 0, "Based on").."      \t: ".._BASE..
 				"\n\t"..Lang(ssid, 0, "Mem Usage").."    \t: (Current) "..tFuncs:ConvertShare(math.ceil(collectgarbage("count")*1024)).." (Peak) "..tFuncs:ConvertShare(math.ceil((tStats.Hub.MaxMem or 0)*1024))..
 				(_NOGUI and "" or "\n\t"..Lang(ssid, 0, "Mem Free").."      \t: "..((wx.wxGetFreeMemory():ToDouble() ~= -1 and tFuncs:ConvertShare(math.abs(wx.wxGetFreeMemory():ToDouble()))) or "unknown"))..
 				"\n"..
@@ -3587,7 +3587,7 @@ HubCmd = {
 					"\n\t"..Lang(ssid, 0, "Application uptime").."\t\t: "..(tStats.Hub.AppStarted and tFuncs:ConvertOsTime(tStats.Hub.AppStarted) or "Not available")..
 					"\n\t"..Lang(ssid, 0, "Hub soft").."\t\t\t: ".._APPNAME..
 					"\n\t"..Lang(ssid, 0, "Hub version").."\t\t: ".._APPVER..
-					"\n\t"..Lang(ssid, 0, "Hub revision").."\t\t: ".. (tSettings.General.svnversion or "Not available")..
+					"\n\t"..Lang(ssid, 0, "Based on").."\t\t: ".._BASE..
 					"\n\t"..Lang(ssid, 0, "Memory usage").."\t\t: (Current) "..tFuncs:ConvertShare(math.ceil(collectgarbage("count")*1024)).." (Peak) "..tFuncs:ConvertShare(math.ceil((tStats.Hub.MaxMem or 0)*1024))..
 					"\n"..
 --					"\n\t"..Lang(ssid, 0, "Server Operating System").."\t: "..osdesc..
@@ -3668,7 +3668,7 @@ HubCmd = {
 					"\n\t"..Lang(ssid, 0, "Hub IP").."\t\t\t: "..(tHubSettings.Main.sHubIp or "unknown")..
 					"\n\t"..Lang(ssid, 0, "Running Ports").."\t\t: "..(ports or "")..
 					"\n"..
-					"\n\t"..Lang(ssid, 0, "Hub soft").."\t\t\t: ".._APPNAME.." ".._APPVER.." ".. (tSettings.General.svnversion or "Not available")..
+					"\n\t"..Lang(ssid, 0, "Hub soft").."\t\t\t: ".._APPNAME.." ".._APPVER.." - based on ".._BASE..
 					"\n\t"..Lang(ssid, 0, "Memory usage").."\t\t: (Current) "..tFuncs:ConvertShare(math.ceil(collectgarbage("count")*1024)).." (Peak) "..tFuncs:ConvertShare(math.ceil((tStats.Hub.MaxMem or 0)*1024))..
 					"\n"..
 					"\n\t"..Lang(ssid, 0, "Hub NMDC charset").."\t\t: "..tHubSettings.Main.sCharset..
