@@ -10,11 +10,16 @@
 # it later inside the hub with !setmypass (a restart keeps that), and you may then
 # remove FLEXHUB_PASS from .env. To replace the password from outside the hub, start
 # once with FLEXHUB_RESETPASS=1.
-# Put them in a .env file next to this one (do not commit it):
+# Put them in a .env file next to this one (do not commit it), see .env.example:
 #   FLEXHUB_NICK=Owner
 #   FLEXHUB_PASS=change-me
 #   FLEXHUB_PORT=411          # port inside the container (and the one users see, by default)
 #   FLEXHUB_HOST_PORT=411     # port published on the host
+#   FLEXHUB_SPORT=1411        # TLS port (adcs:// / nmdcs://) inside the container, one port; empty = keep saved setting
+#   FLEXHUB_SPORT_HOST_PORT=1411  # TLS port published on the host (default: FLEXHUB_SPORT, else 1411)
+# TLS needs cert.pem + key.pem in /data/certificates: create a self-signed one in the hub with
+# !set hub_address <host:port> and !createcert, or copy your own there. The TLS port is always
+# published on the host; nothing listens on it until FLEXHUB_SPORT is set (or !addports adds one).
 # Settings, accounts and logs are kept in the "flexhub-data" volume (/data).
 
 services:
@@ -26,13 +31,9 @@ services:
     command:
       - "--port=${FLEXHUB_PORT:-411}"
       - "--nick=${FLEXHUB_NICK:-Owner}"
-      # TLS port (adcs:// / nmdcs://): uncomment here and in ports below. The certificate is
-      # read from /data/certificates (cert.pem + key.pem): create a self-signed one in the hub
-      # with !createcert, or put your own there.
-      # - "--sport=1411"
     ports:
       - "${FLEXHUB_HOST_PORT:-411}:${FLEXHUB_PORT:-411}"
-      # - "1411:1411"
+      - "${FLEXHUB_SPORT_HOST_PORT:-${FLEXHUB_SPORT:-1411}}:${FLEXHUB_SPORT:-1411}"
     volumes:
       - flexhub-data:/data
     # SIGTERM -> hub saves settings and stops; the runtime forces exit after 30s
@@ -42,6 +43,7 @@ services:
       TZ: ${TZ:-UTC}
       FLEXHUB_PASS: ${FLEXHUB_PASS:-}
       FLEXHUB_RESETPASS: ${FLEXHUB_RESETPASS:-}
+      FLEXHUB_SPORT: ${FLEXHUB_SPORT:-}
     logging:
       driver: json-file
       options:

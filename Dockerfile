@@ -7,7 +7,7 @@
 #   (FLEXHUB_PASS exported in your shell: the owner's password, used only on first start;
 #    keep it off the command line, where every local user can read it with ps)
 # Settings, accounts, logs and the TLS certificate (/data/certificates) live in the /data volume.
-# TLS port: add --sport=1411 and -p 1411:1411; create a certificate in the hub with !createcert
+# TLS port: add -e FLEXHUB_SPORT=1411 (or --sport=1411) and -p 1411:1411; create a certificate in the hub with !createcert
 # or put cert.pem and key.pem in /data/certificates.
 
 FROM debian:bookworm-slim AS build

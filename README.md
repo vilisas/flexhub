@@ -109,8 +109,10 @@ Errors inside a thread are reported through `OnError` on that thread, not on the
 
 ## TLS ports (adcs:// and nmdcs://)
 
-Secure ports are opened with `--sport=` (comma separated, like `--port=`) and are saved
-in the hub settings like the regular ports. They need a certificate in the `certificates`
+Secure ports are opened with `--sport=` (comma separated, like `--port=`) or the
+`FLEXHUB_SPORT` environment variable (same format; `--sport` wins if both are given),
+and are saved in the hub settings like the regular ports. With Docker Compose put
+`FLEXHUB_SPORT=1411` in `.env`. They need a certificate in the `certificates`
 folder of the storage directory (`./certificates/`, in Docker `/data/certificates/`):
 
 * `cert.pem` and `key.pem` of your own (e.g. from Let's Encrypt; `cert.pem` may contain the chain), or
@@ -146,8 +148,8 @@ Docker (multi-arch via buildx): see `Dockerfile`; data lives in the `/data` volu
 Docker Compose:
 
 ```
-echo "FLEXHUB_PASS=change-me" > .env      # also FLEXHUB_NICK, FLEXHUB_PORT, FLEXHUB_HOST_PORT, TZ
-chmod 600 .env                             # FLEXHUB_PASS is only needed on first start
+cp .env.example .env && chmod 600 .env    # then edit: owner nick/password, ports, TLS port, TZ
+                                           # FLEXHUB_PASS is only needed on first start
 docker compose up -d --build
 docker compose logs -f
 docker compose down                        # hub saves its settings and stops cleanly

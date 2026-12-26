@@ -110,6 +110,19 @@ if arg then
 	tArgsStartup = arg
 end
 
+--// Secure (TLS) ports from the FLEXHUB_SPORT environment variable (e.g. from a Docker .env file), same format
+--// as --sport; like --sport it replaces the saved secure ports. --sport on the command line takes precedence.
+if (os.getenv("FLEXHUB_SPORT") or "") ~= "" and not (tArgsCmd and tArgsCmd.sport) then
+	local sport = os.getenv("FLEXHUB_SPORT")
+	if not sport:find("^[%d%s,]+$") then
+		print("FLEXHUB_SPORT must be a port number or a comma separated list of ports, got: "..sport)
+		return
+	end
+	tArgs.sport = sport:gsub("%s", "")
+	tArgsCmd = tArgsCmd or {}
+	tArgsCmd.sport = tArgs.sport
+end
+
 --// Master account password: --passfile=<file> or the FLEXHUB_PASS environment variable keep it out of the
 --// process list; --pass=<password> still works, but every local user can read it with ps or /proc/<pid>/cmdline
 if (os.getenv("FLEXHUB_RESETPASS") or "") ~= "" and os.getenv("FLEXHUB_RESETPASS") ~= "0" then tArgs.resetpass = true end

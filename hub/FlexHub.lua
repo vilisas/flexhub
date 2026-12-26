@@ -50,7 +50,7 @@
 
 	--// The following settings will be saved on first use and do not need to be used on the command line again (unless you want to change them)
 	--port=<port1>[,<port2>]				Regular port(s), to use multiple ports, just add them one after another comma separated, no spaces
-	--sport=<secure port1>[,<secure port2>]	Secure (TLS) port(s) for adcs:// and nmdcs://, needs certificates/cert.pem and key.pem (or !createcert)
+	--sport=<secure port1>[,<secure port2>]	Secure (TLS) port(s) for adcs:// and nmdcs://, needs certificates/cert.pem and key.pem (or !createcert); also FLEXHUB_SPORT=<ports> in the environment
 	--bind=<ip>								Will bind the port to a specific interface (IP), default = * and will bind to all local interfaces
 	--userlimit=<number>					Host userlimit, there's no way to override this value from within the hub, but a lower value can be used in the hub to control max users with !set maxusers <number>
 
