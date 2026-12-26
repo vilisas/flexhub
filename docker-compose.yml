@@ -26,8 +26,13 @@ services:
     command:
       - "--port=${FLEXHUB_PORT:-411}"
       - "--nick=${FLEXHUB_NICK:-Owner}"
+      # TLS port (adcs:// / nmdcs://): uncomment here and in ports below. The certificate is
+      # read from /data/certificates (cert.pem + key.pem): create a self-signed one in the hub
+      # with !createcert, or put your own there.
+      # - "--sport=1411"
     ports:
       - "${FLEXHUB_HOST_PORT:-411}:${FLEXHUB_PORT:-411}"
+      # - "1411:1411"
     volumes:
       - flexhub-data:/data
     # SIGTERM -> hub saves settings and stops; the runtime forces exit after 30s

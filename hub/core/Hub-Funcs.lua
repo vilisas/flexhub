@@ -1872,10 +1872,16 @@ end,
 			return false, err
 		end
 
+		if stype == "Secure" and not ssl then
+			local err = "Failed to open secure port: "..port..", TLS support is not available in this build ("..tostring(tGlobals.sTLSError)..")."
+			tFuncs:Debug(err, "FI", -1)
+			return false, err
+		end
+
 		if stype == "Secure" and not tGlobals.SecureSocketContext then
-			local cert = io.open("certificates/cert.pem", "r")
+			local cert = io.open(_CERTDIR.."cert.pem", "r")
 			if not cert then
-				local err = "Failed to open secure port: "..port..", the certificate for SSL hasn't been generated yet, use !createcert -h  for info on how to generate it."
+				local err = "Failed to open secure port: "..port..", no TLS certificate in ".._CERTDIR..", use !createcert to generate a self-signed one, or put cert.pem and key.pem there."
 				tFuncs:Debug(err, "FI", -1)
 				return false, err
 			else
@@ -1940,46 +1946,45 @@ end,
 	if _OS == "Windows" and not tHubSettings.Main.bForceTLS then
 		return false, "Secure connections aren't supported in FlexHub for Windows yet."
 	end
+	if not ssl then
+		return false, "TLS support is not available in this build ("..tostring(tGlobals.sTLSError)..")."
+	end
 	if not tHubSettings.Main.sAddress or tHubSettings.Main.sAddress == "" or string.find(tHubSettings.Main.sAddress, "localhost", 1, true) then
 		return false, "The hubs address must be set, it is used to generate the certificate. Use !set hub_address to set your real hub address and try again."
 	end
-
-	--// Check for existing certificate
-	local cert = io.open("certificates/cert.pem", "r")
-	local key = io.open("certificates/key.pem", "r")
-	if cert or key then
-		if cert then cert:close() if force then os.remove("certificates/cert.pem") end end
-		if key then key:close() if force then os.remove("certificates/key.pem") end end
-		if not force then return false, "The file 'cert.pem' or 'key.pem' is found in the folder 'certificates'.\nIf you want to generate a new certificate you have to remove those files from that folder or use the -force option.\nMake sure you make a backup in case you need them again." end
+	local cn = string.gsub(tHubSettings.Main.sAddress, ":%d+$", "")
+	if not cn:find("^[%w%.%-_]+$") then
+		return false, "The hub address '"..cn.."' can't be used as the certificate name, use !set hub_address <host:port>."
 	end
 
-	--// Certificate configuration
-	local makecert = "openssl req -x509 -nodes -days 3650 -subj /CN="..string.gsub(tHubSettings.Main.sAddress, ":.+$", "").." -newkey rsa:1024 -keyout certificates/key.pem -out certificates/cert.pem >logs/Certificate.log 2>&1"
+	local certfile, keyfile = _CERTDIR.."cert.pem", _CERTDIR.."key.pem"
 
-	--// Linux:
+	--// Check for existing certificate
+	local cert = io.open(certfile, "r")
+	local key = io.open(keyfile, "r")
+	if cert or key then
+		if cert then cert:close() end
+		if key then key:close() end
+		if not force then return false, "The file 'cert.pem' or 'key.pem' is found in the folder '".._CERTDIR.."'.\nIf you want to generate a new certificate you have to remove those files from that folder or use the -force option.\nMake sure you make a backup in case you need them again." end
+		os.remove(certfile)
+		os.remove(keyfile)
+	end
+
+	local res, msg = tFuncs:CheckFolder(_CERTDIR)
+	if not res then return false, msg end
+
+	--// Self-signed RSA 2048 / SHA-256 certificate, valid for 10 years (needs the openssl command line tool)
 	if _OS == "Linux" then
-		--// Write batch file
-		local linscript = ""
-		if _DEVICE == "synox86" then
-			linscript = "#!/bin/sh\nopenssl req -config certificates/openssl.cnf -x509 -nodes -days 3650 -subj /CN="..string.gsub(tHubSettings.Main.sAddress, ":.+$", "").." -newkey rsa:1024 -keyout certificates/key.pem -out certificates/cert.pem >logs/Certificate.log 2>&1\n"
-		else
-			linscript ="#!/bin/sh\nsudo "..makecert.."\n"
-		end
-		local o = io.open("MakeCert.sh", "w")
-		if o then
-			o:write(linscript)
-			o:close()
-			os.execute("chmod 700 ./MakeCert.sh")
-		end
-
-		--// Create certificate
-		os.execute("./MakeCert.sh")
---~ 		os.remove("MakeCert.sh")
+		local function q(s) return "'"..tostring(s):gsub("'", "'\\''").."'" end
+		local conf = (_DEVICE == "synox86") and (" -config "..q(_CERTDIR.."openssl.cnf")) or ""
+		--// umask 077: the key file must only be readable by the hub
+		os.execute("umask 077 && openssl req"..conf.." -x509 -nodes -sha256 -days 3650 -subj "..q("/CN="..cn)..
+			" -newkey rsa:2048 -keyout "..q(keyfile).." -out "..q(certfile).." >"..q(_LOGDIR.."Certificate.log").." 2>&1")
 	--// Windows
 	else
 		--// Get path to openssl.exe
 		if path then
-			path:gsub("\\%s-$", "")
+			path = path:gsub("\\%s-$", "")
 			--// Check for openssl.exe
 			local prog = io.open(path.."\\openssl.exe")
 			if prog then prog:close() else return false,"The file "..path.."\\openssl.exe can't be found. Make sure OpenSSL is installed and you specify the correct path to openssl.exe\n" end
@@ -1988,7 +1993,8 @@ end,
 		end
 
 		--// Write batch file
-		local winscript = "set OPENSSL_CONF="..path.."\\openssl.cfg\n"..path.."\\"..makecert.."\n"
+		local winscript = "set OPENSSL_CONF="..path.."\\openssl.cfg\n\""..path.."\\openssl.exe\" req -x509 -nodes -sha256 -days 3650 -subj /CN="..cn..
+			" -newkey rsa:2048 -keyout \""..keyfile.."\" -out \""..certfile.."\" >\"".._LOGDIR.."Certificate.log\" 2>&1\n"
 		local o = io.open("MakeCert.bat", "w")
 		if o then
 			o:write(winscript)
@@ -1997,16 +2003,31 @@ end,
 
 		--// Create certificate
 		os.execute("MakeCert.bat")
---~ 		os.remove("MakeCert.bat")
 	end
 
 	--// Verify and load
-	local cert = io.open("certificates/cert.pem", "r")
+	local cert = io.open(certfile, "r")
 	if cert then
 		cert:close()
+		tGlobals.SecureSocketContext = nil
 		local ch, er = SecureSocketInit()
 		if not ch then return false, "Error initializing certificate after generation: "..tostring(er) end
-		return true, "Selfsigned TLS certificate created and loaded, files 'cert.pem' and 'key.pem' are placed in folder 'certificates'."
+
+		--// Open the secure ports from the port list that couldn't start without a certificate
+		local opened, sport = {}, nil
+		for port in pairs(tHubSettings.Main.tPortList.Secure or {}) do
+			port = tonumber(port)
+			if port then
+				sport = sport or port
+				if tStats.Console.Status == "Running" and (not tServer.Port[port] or tServer.Port[port].active ~= 1) then
+					if tFuncs:StartPort(port, "Secure") then table.insert(opened, port) end
+				end
+			end
+		end
+
+		return true, "Selfsigned TLS certificate created and loaded, files 'cert.pem' and 'key.pem' are placed in folder '".._CERTDIR.."'."..
+			(#opened > 0 and ("\nOpened secure port(s): "..table.concat(opened, ", ")) or "")..
+			(tGlobals.sTLSKeyprint and ("\nAddress for ADC clients: adcs://"..cn..":"..(sport or "<secure port>").."/?kp=SHA256/"..tGlobals.sTLSKeyprint) or "")
 	else
 		return false, "Creating a selfsigned TLS certificate failed, check Certificate.log in the logs folder."
 	end

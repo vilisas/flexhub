@@ -50,7 +50,7 @@
 
 	--// The following settings will be saved on first use and do not need to be used on the command line again (unless you want to change them)
 	--port=<port1>[,<port2>]				Regular port(s), to use multiple ports, just add them one after another comma separated, no spaces
-	--sport=<secure port1>[,<secure port2>]	Secure port(s): EXPERIMENTAL (Can cause the hub to freeze when a secure socket is 'ghosting'.)
+	--sport=<secure port1>[,<secure port2>]	Secure (TLS) port(s) for adcs:// and nmdcs://, needs certificates/cert.pem and key.pem (or !createcert)
 	--bind=<ip>								Will bind the port to a specific interface (IP), default = * and will bind to all local interfaces
 	--userlimit=<number>					Host userlimit, there's no way to override this value from within the hub, but a lower value can be used in the hub to control max users with !set maxusers <number>
 
@@ -73,7 +73,7 @@ tArgs = {
 
 	["port"] = "4111",							--// Regular port(s). If multiple ports are specified, they must be enclosed in quotes without spaces:  ["port"] = "8000,8001,80002",
 	["bind"] = "*",							--// Will bind the port to a specific interface (IP), default is "*" and will bind to all local interfaces
-	["sport"] = "",							--// Secure port(s): EXPERIMENTAL (Known issue: can cause the hub to freeze when a secure socket is 'ghosting'.) If multiple ports are specified, they must be enclosed in quotes without spaces:  ["sport"] = "8000,8001,80002",
+	["sport"] = "",							--// Secure (TLS) port(s), needs certificates/cert.pem and key.pem (or !createcert). If multiple ports are specified, they must be enclosed in quotes without spaces:  ["sport"] = "8000,8001,80002",
 	["userlimit"] = "",						--// Host userlimit, there's no way to override this value from within the hub
 
 	-- // the following settings are NOT avaliable through the Console-GUI and can only be set here

@@ -33,37 +33,62 @@ SecureSocket = function(client, sid)
 	local pref = "[TLS] SID: "..sid.." IP: "..client.sIP.." <> "
 	local err = ""
 
-	client.xSocket, err = ssl.wrap(client.xSocket, tGlobals.SecureSocketContext)
-	if client.xSocket then
-		--// Perform TLS handshake
-		client.xSocket:settimeout((tSettings.TcpSocketSendTimeout or 0), (tSettings.TcpSocketSendTimeoutMode or "t"))
+	local wrapped
+	wrapped, err = ssl.wrap(client.xSocket, tGlobals.SecureSocketContext)
+	if wrapped then
+		client.xSocket = wrapped
+		--// Non-blocking: the handshake, receive and send return "wantread"/"wantwrite" instead of waiting,
+		--// so a client that stops in the middle of a handshake can't hold up the hub
+		client.xSocket:settimeout(0)
 		return true, client
 	else
 		tLogs.Errors.SSLWrap = tLogs.Errors.SSLWrap + 1
-		tFuncs:Debug(pref.."SSL Wrapping failed: "..tostring(err) .." : Please report this error to the FlexHub Devs!", nil, -1)
+		tFuncs:Debug(pref.."TLS wrapping failed: "..tostring(err), nil, -1)
+		client.xSocket:close()
 		return false, client
 	end
 end
 
 	-- // try and init this once instead of reloading it each time
 SecureSocketInit = function()
+	if not ssl then
+		return false, "TLS support is not available in this build ("..tostring(tGlobals.sTLSError)..")"
+	end
+
 	local params = {
 		mode = "server",
-		protocol = "sslv23",
---		protocol = "tls1",
-		key = "./certificates/key.pem",
-		certificate = "./certificates/cert.pem",
---		cafile = "./certificates/cert.pem",
---		verify = {"none"},
-		options = {"all"},
+		protocol = "any",		--// TLS 1.2 and 1.3, older versions are switched off below
+		key = _CERTDIR.."key.pem",
+		certificate = _CERTDIR.."cert.pem",
+		verify = {"none"},		--// clients don't send certificates; ADC clients can check the hub's keyprint instead
+		options = {"all", "no_sslv2", "no_sslv3", "no_tlsv1", "no_tlsv1_1", "no_compression", "no_renegotiation", "cipher_server_preference"},
 	}
 
-	local err = ""
-	tGlobals.SecureSocketContext, err = ssl.newcontext(params)
-	if not tGlobals.SecureSocketContext then
-		tFuncs:Debug("Error creating secure socket context: "..err, nil, -1)
+	local ctx, err = ssl.newcontext(params)
+	if not ctx then
+		tFuncs:Debug("Error creating secure socket context: "..tostring(err), nil, -1)
 		return false, err
-	else
-		return true
 	end
+	tGlobals.SecureSocketContext = ctx
+
+	--// Keyprint of the certificate, for adcs://host:port/?kp=SHA256/<keyprint>
+	tGlobals.sTLSKeyprint = SecureKeyprint()
+	if tGlobals.sTLSKeyprint then
+		tFuncs:Debug("TLS certificate loaded, keyprint: SHA256/"..tGlobals.sTLSKeyprint, nil, -1)
+	end
+	return true
+end
+
+	-- // SHA256 of the certificate in base32, as ADC clients expect it in the KP parameter
+SecureKeyprint = function()
+	local f = io.open(_CERTDIR.."cert.pem", "r")
+	if not f then return false end
+	local pem = f:read("*a")
+	f:close()
+	local ok, cert = pcall(ssl.loadcertificate, pem)
+	if not ok or not cert then return false end
+	local hex = cert:digest("sha256")
+	if not hex then return false end
+	local raw = hex:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end)
+	return (dc.EncodetoBase32(raw):gsub("=", ""))
 end

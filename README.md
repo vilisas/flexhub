@@ -20,10 +20,11 @@ and in `!about`). `hub/Changelog.txt` lists the 0.3 changes on top of svn 1469.
 FlexHub is licensed under the GNU AGPL v3 (`hub/License.txt`); so are the changes in this port.
 
 ```
-make            # build/<arch>/flexhub  (needs gcc/cc, make, zlib headers)
-make test       # module + thread tests
+make            # build/<arch>/flexhub  (needs gcc/cc, make, zlib and OpenSSL headers)
+make TLS=0      # same, without TLS ports (no OpenSSL needed)
+make test       # module, thread and TLS tests
 make dist       # ready-to-run hub in build/<arch>/dist/flexhub
-tests/run_smoke.sh   # end-to-end: start hub, NMDC+ADC logins, chat, !restart, SIGTERM
+tests/run_smoke.sh   # end-to-end: start hub, NMDC+ADC logins (plain and TLS), chat, !restart, SIGTERM
 ```
 
 ## What changed
@@ -40,7 +41,8 @@ These have been replaced by **one executable**, `flexhub`:
 | `zlib.so` (lzlib API)     | `modules/fh_zlib.c` (`compress`/`decompress`/`crc32`/`adler32`) |
 | `socket.so`               | LuaSocket 2.0.2 (socket.core + mime.core)                       |
 | `iconv.so`, `lfs.so`, `profiler.so` | lua-iconv 7, LuaFileSystem, LuaProfiler                |
-| `wx.so`, `xml.so`, `geoip.so`, `uname.so`, `ssl.so` | not needed / not built (see limitations) |
+| `ssl.so` (luasec 0.4.1)   | luasec 1.3.2 (`modules/luasec`, `hub/lib/ssl.lua`), OpenSSL 1.1.1 / 3.x |
+| `wx.so`, `xml.so`, `geoip.so`, `uname.so` | not needed / not built (see limitations)  |
 
 All C modules are compiled in and registered in `package.preload`, so nothing
 architecture specific lives in `hub/lib`. `require` still loads extra `.so`
@@ -105,20 +107,38 @@ stale handle can never cancel an unrelated thread. A thread can only be cancelle
 while it does not hold the interpreter lock, so `ThreadDestroy` cannot freeze the hub.
 Errors inside a thread are reported through `OnError` on that thread, not on the main state.
 
+## TLS ports (adcs:// and nmdcs://)
+
+Secure ports are opened with `--sport=` (comma separated, like `--port=`) and are saved
+in the hub settings like the regular ports. They need a certificate in the `certificates`
+folder of the storage directory (`./certificates/`, in Docker `/data/certificates/`):
+
+* `cert.pem` and `key.pem` of your own (e.g. from Let's Encrypt; `cert.pem` may contain the chain), or
+* a self-signed one: set the real address with `!set hub_address host:port`, then `!createcert`
+  (`-force` replaces an existing one). This needs the `openssl` command line tool; secure
+  ports that could not open without a certificate are opened right away.
+
+Only TLS 1.2 and 1.3 are accepted. When the certificate is loaded the hub logs its keyprint;
+ADC clients can pin it with `adcs://host:sport/?kp=SHA256/<keyprint>` (`!createcert` prints
+the full address). Handshakes are non-blocking and run in their own thread: a client that
+stalls during the handshake is dropped after `!set ssl_handshaketimeout` (default 10 s),
+and a client that doesn't speak TLS is dropped right away.
+
 ## ARM / other architectures
 
 On the device itself (Raspberry Pi OS, Debian, Ubuntu, Alpine, ...):
 
 ```
-sudo apt install gcc make zlib1g-dev     # alpine: apk add build-base zlib-dev
+sudo apt install gcc make zlib1g-dev libssl-dev openssl   # alpine: apk add build-base zlib-dev openssl-dev openssl
 make && make test && make dist
 ```
 
-Cross compiling (zlib for the target is needed at link time):
+Cross compiling (zlib and OpenSSL for the target are needed at link time; add `TLS=0` to
+build without OpenSSL):
 
 ```
-make CC=aarch64-linux-gnu-gcc   CFLAGS="-O2 -I/path/to/zlib" LDFLAGS="-L/path/to/zlib"
-make CC=arm-linux-gnueabihf-gcc CFLAGS="-O2 -I/path/to/zlib" LDFLAGS="-L/path/to/zlib"
+make CC=aarch64-linux-gnu-gcc   CFLAGS="-O2 -I/path/to/zlib -I/path/to/openssl/include" LDFLAGS="-L/path/to/zlib -L/path/to/openssl/lib"
+make CC=arm-linux-gnueabihf-gcc CFLAGS="-O2 -I/path/to/zlib" LDFLAGS="-L/path/to/zlib" TLS=0
 ```
 
 Docker (multi-arch via buildx): see `Dockerfile`; data lives in the `/data` volume.
@@ -140,8 +160,6 @@ docker compose down                        # hub saves its settings and stops cl
 
 ## Limitations
 
-* **TLS ports (`--sport`)** are not supported: upstream already disabled the `ssl`
-  module in rev 1469 ("can freeze the hub"), and luasec 0.4.1 predates OpenSSL 1.1/3.
 * The wxWidgets console GUI is gone (headless only); `--nogui` is implied.
 * `!update` and hublist/webstats registration talk to flexhub.org, which no longer exists.
 * Country lookup uses `scripts/IpToCountry.csv` (webnet77), whose data is from 2020.
@@ -150,8 +168,8 @@ docker compose down                        # hub saves its settings and stops cl
 
 ```
 runtime/     flexhub.c (launcher, threads, signals), luauser.h, lua/ (Lua 5.1.5, +2 lines in luaconf.h)
-modules/     tiger/TTH/base32, th/tth/dc, bit, zlib + vendored luasocket, lfs, iconv, profiler
+modules/     tiger/TTH/base32, th/tth/dc, bit, zlib + vendored luasocket, luasec, lfs, iconv, profiler
 hub/         FlexHub Lua code and data (rev 1469)
-tests/       test_modules.lua, test_threads.lua, run_smoke.sh, smoke_client.lua, vectors*.txt
+tests/       test_modules.lua, test_threads.lua, test_tls.lua, run_smoke.sh, smoke_client.lua, vectors*.txt
 packaging/   flexhub.service
 ```

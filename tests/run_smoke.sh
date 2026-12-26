@@ -10,13 +10,26 @@ root=$(dirname "$here")
 bin=${1:-$root/build/$(${CC:-cc} -dumpmachine)/flexhub}
 bin=$(cd "$(dirname "$bin")" && pwd)/$(basename "$bin")
 port=${SMOKE_PORT:-14111}
+sport=$((port + 1))
 work=$(mktemp -d "${TMPDIR:-/tmp}/flexhub-smoke.XXXXXX")
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT INT TERM
 
 cp -a "$root/hub/." "$work/"
 cp "$bin" "$work/flexhub"
 
-FLEXHUB_PASS=smoke-pass-123 "$work/flexhub" -C "$work" --nick=Owner --port="$port" >"$work/hub.out" 2>&1 &
+# TLS port: only when the runtime has TLS built in and the openssl tool is there for a test certificate
+tls=no
+if "$bin" -v | grep -q "^TLS: luasec" && command -v openssl >/dev/null 2>&1; then
+	mkdir -p "$work/certificates"
+	if openssl req -x509 -nodes -sha256 -days 1 -subj /CN=smoke.invalid -newkey rsa:2048 \
+		-keyout "$work/certificates/key.pem" -out "$work/certificates/cert.pem" >/dev/null 2>&1; then
+		tls=yes
+	fi
+fi
+sportarg=
+[ $tls = yes ] && sportarg="--sport=$sport"
+
+FLEXHUB_PASS=smoke-pass-123 "$work/flexhub" -C "$work" --nick=Owner --port="$port" $sportarg >"$work/hub.out" 2>&1 &
 pid=$!
 
 i=0
@@ -30,6 +43,14 @@ done
 
 status=0
 "$bin" -C "$here" smoke_client.lua --port="$port" --nick=Owner --pass=smoke-pass-123 || status=1
+
+if [ $tls = yes ]; then
+	echo "---- TLS port $sport"
+	"$bin" -C "$here" smoke_client.lua --port="$sport" --tls=1 --nick=Owner --pass=smoke-pass-123 || status=1
+	if grep -q "keyprint: SHA256/[A-Z2-7]\{52\}" "$work/hub.out" "$work/logs/Feed.log" 2>/dev/null; then echo "ok   TLS keyprint logged"; else echo "FAIL TLS keyprint logged"; status=1; fi
+else
+	echo "skip TLS port (runtime built with TLS=0 or no openssl tool)"
+fi
 
 # in-hub restart: the runtime re-execs itself (same pid) and must bind the port again
 code=$(sed -n 's/.*"bConfirmCode"\] = "\([A-Z2-7]*\)".*/\1/p' "$work/settings/HubSettings.ini" | head -n 1)

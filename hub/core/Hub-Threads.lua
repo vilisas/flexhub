@@ -815,6 +815,12 @@ end,
 			tFuncs:SafeDebug("User with IP "..client.sIP.." socket closed, disconnected during SSL handshake.", "LI", 3)
 			client.xSocket:close()
 			tClientSSL[sid] = nil
+		--// Fatal handshake error (no TLS, unsupported version or cipher, ...): retrying won't help
+		elseif err ~= "wantread" and err ~= "wantwrite" and err ~= "timeout" then
+			tStats.Thread.SSL.Status = "Secure socket failed handshake, closing"
+			tFuncs:SafeDebug("User with IP "..client.sIP.." TLS handshake failed: "..tostring(err), "LI", 3)
+			client.xSocket:close()
+			tClientSSL[sid] = nil
 		--// Check if timeout occured
 		else
 			local ssltimeout = tSecurity.General.SSLHandshakeTimeout or 5

@@ -12,8 +12,11 @@ Beta 0.3 (portable headless build, based on svn 1469) - ported by Vlz using Clau
 * changed : security: owner password can come from FLEXHUB_PASS or --passfile=<file> instead of --pass (visible in ps); Docker Compose uses FLEXHUB_PASS
 * changed : security: the password given at start only creates the owner account; an existing account keeps its password unless --resetpass (or FLEXHUB_RESETPASS=1) is given, and keeps its BindIP unless --nickip is given
 - fixed : --pass is no longer written into settings/RestartScript.sh
++ added : TLS ports (--sport) again, with luasec 1.3.2 and OpenSSL 1.1.1 / 3.x compiled into the runtime (make TLS=0 builds without); TLS 1.2 and 1.3 only
+* changed : TLS handshakes are non-blocking; a client that fails the handshake is dropped at once, one that stalls after ssl_handshaketimeout
+* changed : the certificate is kept in <storagedir>/certificates (Docker: /data/certificates); the hub logs its ADC keyprint (adcs://host:port/?kp=SHA256/...)
+* changed : !createcert makes an RSA 2048 / SHA-256 certificate without sudo or a helper script, and opens the secure ports that were waiting for it
 + added : systemd unit, Dockerfile and docker-compose.yml, automated tests (tests/)
-- removed : TLS ports (--sport) are not supported (luasec not ported)
 
 svn 1469
 - fixed : bug when clearing !topic

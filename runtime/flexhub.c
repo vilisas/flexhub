@@ -394,6 +394,14 @@ int luaopen_zlib(lua_State *L);
 int luaopen_iconv(lua_State *L);
 int luaopen_lfs(lua_State *L);
 int luaopen_profiler(lua_State *L);
+#ifdef FLEXHUB_TLS
+#include <openssl/crypto.h>
+/* luasec 1.3.2 (modules/luasec); its Lua part is hub/lib/ssl.lua */
+int luaopen_ssl_core(lua_State *L);
+int luaopen_ssl_context(lua_State *L);
+int luaopen_ssl_x509(lua_State *L);
+int luaopen_ssl_config(lua_State *L);
+#endif
 
 /* The old FlexHub socket.so also opened mime.core and was required as "socket". */
 static int open_socket_all(lua_State *L)
@@ -419,6 +427,12 @@ static const struct {
 	{"iconv",       luaopen_iconv,       "iconv"},
 	{"lfs",         luaopen_lfs,         "lfs"},
 	{"profiler",    luaopen_profiler,    "profiler"},
+#ifdef FLEXHUB_TLS
+	{"ssl.core",    luaopen_ssl_core,    NULL},
+	{"ssl.context", luaopen_ssl_context, NULL},
+	{"ssl.x509",    luaopen_ssl_x509,    NULL},
+	{"ssl.config",  luaopen_ssl_config,  NULL},
+#endif
 };
 
 /* package.preload loader: open the module, make sure the global exists */
@@ -616,7 +630,14 @@ int main(int argc, char *argv[])
 			}
 			break;
 		case 'd': daemon_mode = 1; break;
-		case 'v': printf("FlexHub runtime %s, %s\n", FLEXHUB_RUNTIME_VERSION, LUA_RELEASE); return 0;
+		case 'v':
+			printf("FlexHub runtime %s, %s\n", FLEXHUB_RUNTIME_VERSION, LUA_RELEASE);
+#ifdef FLEXHUB_TLS
+			printf("TLS: luasec 1.3.2, %s\n", OpenSSL_version(OPENSSL_VERSION));
+#else
+			printf("TLS: not built in (TLS=0)\n");
+#endif
+			return 0;
 		case 'h': usage(stdout); return 0;
 		default:
 			fprintf(stderr, "flexhub: unknown runtime option %s\n\n", a);

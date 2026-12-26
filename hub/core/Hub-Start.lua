@@ -142,6 +142,7 @@ else
 	_IMPORTDIR = tArgs.importdir or "./import/"
 	_BACKUPDIR = tArgs.backupdir or "./backups/"
 end
+_CERTDIR = _STORAGEDIR.."certificates/"	--// TLS certificate (cert.pem) and key (key.pem) for secure ports
 
 _NOGUI = tArgs.nogui or false
 _DEVICE = tArgs.device or "pc"
@@ -262,6 +263,22 @@ for _,name in ipairs(required) do
 		WriteException("Error while trying to load package: "..name..", error: "..tostring(res or "")..tostring(err or ""))
 		print("Error while trying to load package: "..tostring(name)..", error: "..tostring(res or "")..tostring(err or ""))
 		break
+	end
+end
+
+--// TLS for secure ports (--sport): luasec, compiled into the runtime unless it was built with TLS=0
+do
+	local res, err = DoRequire("ssl")
+	if type(res) == "table" and res.wrap then
+		ssl = res
+	else
+		ssl = nil
+		err = tostring(err or "module 'ssl' not available")
+		if err:find("module 'ssl.core' not found", 1, true) then
+			tGlobals.sTLSError = "the runtime was built with TLS=0"
+		else
+			tGlobals.sTLSError = err:match("^[^\n]*")
+		end
 	end
 end
 

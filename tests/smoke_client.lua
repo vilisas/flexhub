@@ -5,6 +5,7 @@
 require "socket"
 require "dc"
 require "zlib"
+package.path = "../hub/lib/?.lua;" .. package.path
 
 local opt = {host = "127.0.0.1", port = "411", nick = "Owner", pass = ""}
 for _, a in ipairs(arg) do
@@ -25,6 +26,15 @@ local function connect()
 	c:settimeout(5)
 	local ok, err = c:connect(opt.host, tonumber(opt.port))
 	if not ok then return nil, err end
+	if opt.tls then	-- --tls=1: secure port (adcs:// / nmdcs://)
+		local ssl = require "ssl"
+		local s, werr = ssl.wrap(c, {mode = "client", protocol = "any", verify = {"none"}})
+		if not s then return nil, werr end
+		s:settimeout(5)
+		local hs, herr = s:dohandshake()
+		if not hs then return nil, "TLS handshake: " .. tostring(herr) end
+		c = s
+	end
 	c:settimeout(0.2)
 	return c
 end
@@ -100,6 +110,8 @@ end
 local owner, obuf = nmdc_login(opt.nick, opt.pass, true)
 check("NMDC login as registered " .. opt.nick .. " (ZPipe)", owner ~= nil, obuf)
 check("NMDC ZPipe block decoded", owner and (obuf.zlib_blocks or 0) > 0)
+
+if opt.tls then check("connected over TLS", owner ~= nil) end
 
 local guestnick = "smoke" .. math.random(1000, 9999)
 local guest, gbuf = nmdc_login(guestnick, "")
