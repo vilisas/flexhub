@@ -173,6 +173,10 @@ end,
 
 }
 
+--// Limits on unfinished TLS handshakes (each holds a socket for up to ssl_handshaketimeout)
+SSL_MAX_PENDING = 256		--// in total
+SSL_MAX_PENDING_IP = 5		--// per IP (only matters for protected IPs, others are limited by reconnect_timeout)
+
 tCore = {
 ["SafeUserAdd"] = function(self, client, sid)
 	ThreadLockMutex(mutexwait)
@@ -229,10 +233,10 @@ end,
 	}
 end,
 
-["PreLogin"] = function(client, sid)
+--// Record the connection in the IP log and check for connection hammering
+["HammerCheck"] = function(client, sid)
 	local ctime = socket.gettime()
 
-	--// Check for normal hammering
 	ThreadLockMutex(mutexiplog)
 	local iplog = tLogs.IP[client.sIP]
 	if iplog then
@@ -253,11 +257,41 @@ end,
 	end
 	ThreadUnlockMutex(mutexiplog)
 
-	--// Check for banned/ hammering / clones
---~ 	local res, msg = tCheck:IP(sid, client.sIP)
+	return tCheck:Hammer(sid, client.sIP)
+end,
 
---~ 	--// Check for connection hammering
-	local res, msg, timeout = tCheck:Hammer(sid, client.sIP)
+--// TLS connections: hammer check and a limit on unfinished handshakes, done before any TLS work,
+--// so a client can't hold sockets open by never finishing the handshake
+["SSLAdmit"] = function(client, sid)
+	local res = tCore.HammerCheck(client, sid)
+	if not res then return false end
+
+	local ip = client.sIP
+	ThreadLockMutex(mutexssl)
+	if tSSLPending.total >= SSL_MAX_PENDING or (tSSLPending.ip[ip] or 0) >= SSL_MAX_PENDING_IP then
+		ThreadUnlockMutex(mutexssl)
+		return false
+	end
+	tSSLPending.total = tSSLPending.total + 1
+	tSSLPending.ip[ip] = (tSSLPending.ip[ip] or 0) + 1
+	ThreadUnlockMutex(mutexssl)
+	return true
+end,
+
+["SSLRelease"] = function(ip)
+	ThreadLockMutex(mutexssl)
+	if tSSLPending.total > 0 then tSSLPending.total = tSSLPending.total - 1 end
+	local n = (tSSLPending.ip[ip] or 0) - 1
+	tSSLPending.ip[ip] = n > 0 and n or nil
+	ThreadUnlockMutex(mutexssl)
+end,
+
+--// checked: the hammer check was already done (TLS connections, in SSLAdmit)
+["PreLogin"] = function(client, sid, checked)
+	local res, msg, timeout = true
+	if not checked then
+		res, msg, timeout = tCore.HammerCheck(client, sid)
+	end
 
 	--// this function relies on the fact that unknown msg:s are discarded in the client so we skip checking protocol and just send both msgs to all clients
 	if not res then
@@ -375,7 +409,16 @@ end,
 
 	--// Secure or Regular connection?
 	if stype and stype == "Secure" then
+		portstats.Status = "Check secure connection limits"
+		if not tCore.SSLAdmit(user, sid) then
+			tLogs.Counters.ConnectionsBlocked = tLogs.Counters.ConnectionsBlocked + 1
+			user.xSocket:close()
+			portstats.xSocket = nil
+			return
+		end
+
 		portstats.Status = "Wrap secure socket"
+		local ip = user.sIP
 		local ret, user = SecureSocket(user, sid)
 
 		if ret then
@@ -385,7 +428,7 @@ end,
 			portstats.Status = "Move socket to SSL handshake thread"
 			tCore:SafeSSLAdd(user, sid)
 		else
-			--user.xSocket:close()
+			tCore.SSLRelease(ip)
 			user = nil
 			return
 		end
@@ -797,17 +840,16 @@ end,
 		if ret then
 			tFuncs:SafeDebug("SID: "..sid.." IP: "..client.sIP.." [SSL] Secure connection successful", "LI", 3)
 			tStats.Thread.SSL.Status = "Secure socket prelogin"
-			ret = tCore.PreLogin(client, sid)
---~ 			ret, client = tCore.PreLogin(client, sid)
+			tClientSSL[sid] = nil
+			tCore.SSLRelease(client.sIP)
+			ret = tCore.PreLogin(client, sid, true)
 			if not ret then
 				tStats.Thread.SSL.Status = "Secure socket failed prelogin, closing"
 				client.xSocket:close()
-				tClientSSL[sid] = nil
 			else
 				tStats.Thread.SSL.Status = "Secure socket move to Listen thread"
 				client.xHandler = "Login"
 				tCore:SafeUserAdd(client, sid)
-				tClientSSL[sid] = nil
 			end
 		--// Errorhandling
 		elseif not ret and err == "closed" then
@@ -815,12 +857,14 @@ end,
 			tFuncs:SafeDebug("User with IP "..client.sIP.." socket closed, disconnected during SSL handshake.", "LI", 3)
 			client.xSocket:close()
 			tClientSSL[sid] = nil
+			tCore.SSLRelease(client.sIP)
 		--// Fatal handshake error (no TLS, unsupported version or cipher, ...): retrying won't help
 		elseif err ~= "wantread" and err ~= "wantwrite" and err ~= "timeout" then
 			tStats.Thread.SSL.Status = "Secure socket failed handshake, closing"
 			tFuncs:SafeDebug("User with IP "..client.sIP.." TLS handshake failed: "..tostring(err), "LI", 3)
 			client.xSocket:close()
 			tClientSSL[sid] = nil
+			tCore.SSLRelease(client.sIP)
 		--// Check if timeout occured
 		else
 			local ssltimeout = tSecurity.General.SSLHandshakeTimeout or 5
@@ -828,6 +872,7 @@ end,
 				tFuncs:SafeDebug("User with IP "..client.sIP.." SSL handshake timeout, disconnected.", "LI", 3)
 				client.xSocket:close()
 				tClientSSL[sid] = nil
+				tCore.SSLRelease(client.sIP)
 			end
 		end
 

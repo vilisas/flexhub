@@ -841,6 +841,7 @@ tClientWait = {}	--// Buffer containing all login users to be added to tClient b
 tClientDelete = {}	--// Buffer containing all login users to be deleted from tClient by the Listen thread
 tClientWaitSSL = {}	--// Buffer containing all users waiting to be added to tClientSSL by the SSLHandshake thread
 tClientSSL = {}		--// Buffer containing all users currently performing an SSL handshake
+tSSLPending = { ["total"] = 0, ["ip"] = {} }	--// Unfinished TLS handshakes, in total and per IP (mutexssl)
 tClientLog = {}		--// move userdata from tClient[sid] to tClientLog[sid] when a user goes offline
 
 tTimers = {}	-- moved to tTimerFuncs:Initialize() and run from Hub-Start.lua
